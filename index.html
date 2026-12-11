@@ -973,18 +973,29 @@ function renderManage(){
   let W=0,H=0,dpr=1,ty=0,tx0=0,tx1=0,flakes=[],trees=[],run=false,last=0,vis=true,nextTree=R(2,4);
   function size(){dpr=Math.min(2,devicePixelRatio||1);const r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
     if(h1){const hr=h1.getBoundingClientRect(),cs=getComputedStyle(h1),fs=parseFloat(cs.fontSize)||100;ty=hr.top+(parseFloat(cs.paddingTop)||0)+fs*.22-r.top;tx0=hr.left-r.left+fs*.82;tx1=hr.left-r.left+Math.min(hr.width,fs*2.4)}
-    const n=W<600?12:20;while(flakes.length<n)flakes.push(newFlake(true));flakes.length=n}
-  function newFlake(any){return{x:R(0,W),y:any?R(0,H):-8,r:R(1.6,3.6),v:R(10,24),ph:R(0,6.3),a:R(.45,.85)}}
-  function newTree(){const s=W<600?R(11,15):R(14,20);return{x:R(tx0+s,tx1-s),y:-s*2,s,v:R(28,40),rot:R(-.6,.6),vr:R(-.8,.8),ph:R(0,6.3),st:"fall",t:0,a:1}}
+    const n=W<600?9:15;while(flakes.length<n)flakes.push(newFlake(true));flakes.length=n}
+  function newFlake(any){return{x:R(0,W),y:any?R(0,H):-12,r:R(3.5,7),v:R(10,22),ph:R(0,6.3),rot:R(0,1),vr:R(-.5,.5),a:R(.5,.9)}}
+  function drawFlake(f){const r=f.r;ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.rot);ctx.lineCap="round";
+    for(const [col,lw] of [["rgba(255,255,255,.95)",Math.max(1.6,r*.34)],["#DB8FA6",Math.max(.8,r*.15)]]){ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();
+      for(let i=0;i<6;i++){const a=i*Math.PI/3,c=Math.cos(a),sn=Math.sin(a);ctx.moveTo(0,0);ctx.lineTo(c*r,sn*r);
+        const bx=c*r*.55,by=sn*r*.55,l=r*.32;for(const d of [-.75,.75]){const a2=a+d;ctx.moveTo(bx,by);ctx.lineTo(bx+Math.cos(a2)*l,by+Math.sin(a2)*l)}}
+      ctx.stroke()}ctx.restore()}
+  function newTree(){const s=W<600?R(13,17):R(17,23);return{x:R(tx0+s,tx1-s),y:-s*2,s,v:R(28,40),rot:R(-.6,.6),vr:R(-.8,.8),ph:R(0,6.3),st:"fall",t:0,a:1}}
+  function star(x,y,r){ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;ctx.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}ctx.closePath();ctx.fill()}
+  function tier(s,top,bot,w){ctx.beginPath();ctx.moveTo(0,top);ctx.quadraticCurveTo(w*.35,top+(bot-top)*.45,w,bot);
+    const n=4;for(let i=n;i>-n;i--){const x=w*i/n,x2=w*(i-1)/n;ctx.quadraticCurveTo((x+x2)/2,bot+s*.07,x2,bot)}
+    ctx.quadraticCurveTo(-w*.35,top+(bot-top)*.45,0,top);ctx.closePath()}
+  const TI=[[-.05,.32,.62],[-.42,-.02,.48],[-.78,-.36,.33]];
   function drawTree(t){ctx.save();ctx.globalAlpha=t.a;ctx.translate(t.x,t.y);ctx.rotate(t.rot);const s=t.s;
-    ctx.fillStyle="#2E7D4F";ctx.beginPath();ctx.moveTo(0,-s);ctx.lineTo(s*.55,-s*.25);ctx.lineTo(-s*.55,-s*.25);ctx.closePath();ctx.fill();
-    ctx.fillStyle="#3A9A62";ctx.beginPath();ctx.moveTo(0,-s*.6);ctx.lineTo(s*.7,s*.25);ctx.lineTo(-s*.7,s*.25);ctx.closePath();ctx.fill();
-    ctx.fillStyle="#8B5A3C";ctx.fillRect(-s*.1,s*.25,s*.2,s*.22);
-    ctx.fillStyle="#F2C14E";ctx.beginPath();ctx.arc(0,-s,s*.13,0,6.3);ctx.fill();
-    ctx.fillStyle="#E8394F";ctx.beginPath();ctx.arc(-s*.22,-s*.05,s*.07,0,6.3);ctx.arc(s*.25,s*.1,s*.07,0,6.3);ctx.fill();ctx.restore()}
+    ctx.fillStyle="#6B4630";ctx.fillRect(-s*.08,s*.28,s*.16,s*.2);
+    const g=ctx.createLinearGradient(-s*.6,0,s*.6,0);g.addColorStop(0,"#1E5E3B");g.addColorStop(.55,"#2F7A4C");g.addColorStop(1,"#174A2E");ctx.fillStyle=g;
+    TI.forEach(([tp,bt,w])=>{tier(s,s*tp-s*.12,s*bt,s*w);ctx.fill()});
+    ctx.fillStyle="rgba(255,255,255,.92)";TI.forEach(([tp,bt,w])=>{ctx.beginPath();ctx.ellipse(-s*w*.25,s*bt-s*.01,s*w*.32,s*.035,-.05,0,6.3);ctx.fill()});
+    [["#F2C14E",-.2,.22],["#E8394F",.28,.12],["#F7E6A8",-.05,-.18],["#E8394F",-.18,-.48],["#F2C14E",.12,-.55]].forEach(([c,x,y])=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(s*x,s*y,s*.045,0,6.3);ctx.fill()});
+    ctx.fillStyle="#F2C14E";ctx.shadowColor="rgba(242,193,78,.8)";ctx.shadowBlur=s*.3;star(0,-s*.92,s*.17);ctx.restore()}
   function tick(ts){if(!run)return;const dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;if(!W)size();ctx.clearRect(0,0,W,H);
     flakes.forEach(f=>{f.y+=f.v*dt;f.ph+=dt*.8;f.x+=Math.sin(f.ph)*8*dt;if(f.y>H+6){Object.assign(f,newFlake(false))}
-      ctx.globalAlpha=f.a;ctx.fillStyle="#F2C9D5";ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,6.3);ctx.fill();ctx.globalAlpha=f.a*.9;ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(f.x-f.r*.25,f.y-f.r*.25,f.r*.45,0,6.3);ctx.fill()});
+      f.rot+=f.vr*dt;ctx.globalAlpha=f.a;drawFlake(f)});
     ctx.globalAlpha=1;nextTree-=dt;if(nextTree<=0&&trees.length<3&&tx1>tx0){trees.push(newTree());nextTree=R(3.5,6.5)}
     trees.forEach(t=>{if(t.st==="fall"){t.ph+=dt*2;t.y+=t.v*dt;t.x+=Math.sin(t.ph)*10*dt;t.rot+=t.vr*dt;if(t.y+t.s*.47>=ty){t.y=ty-t.s*.47;t.st="rest";t.t=R(2.5,4)}}
       else if(t.st==="rest"){t.rot*=Math.pow(.02,dt);t.t-=dt;if(t.t<=0)t.st="fade"}else{t.a-=dt*.8}drawTree(t)});
