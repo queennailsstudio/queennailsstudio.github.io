@@ -833,7 +833,7 @@ function emSuggest(v){v=(v||"").trim().toLowerCase();const at=v.lastIndexOf("@")
   if(!best&&!dom.includes(".")){const h=MAILDOM.find(x=>x.split(".")[0]===dom);if(h)best=h}
   return best?v.slice(0,at+1)+best:""}
 function emHintHtml(){const g=emSuggest(S.email);return g?esc(t("emDid"))+' <button type="button" id="emFix">'+esc(g)+'</button>?':""}
-function addOk(P,a){if(!a.only)return true;const h=P.hand&&svcById(P.hand);return!!(h&&a.only.includes(h.g.id))}
+function addOk(P,a){const h=P.hand&&svcById(P.hand);if(a.kind==="rm"&&h&&h.g.id==="g6")return false;if(!a.only)return true;return!!(h&&a.only.includes(h.g.id))}
 function pruneAdds(P){(D.cfg.addons||[]).forEach(a=>{if(P.add.has(a.id)&&!addOk(P,a)){P.add.delete(a.id);delete P.q[a.id]}})}
 function isOff(id){return!!(D&&D.off&&D.off.includes(id))}
 function allOff(items){return items.length&&items.every(x=>isOff(x.id))}
